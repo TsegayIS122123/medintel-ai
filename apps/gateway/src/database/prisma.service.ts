@@ -4,6 +4,18 @@ import {
   OnModuleDestroy,
   Logger,
 } from '@nestjs/common';
+import * as path from 'path';
+
+// Load environment variables early so the Prisma adapter can read the connection string.
+try {
+  // When running from the `apps/gateway` folder this resolves to the repo root `.env`.
+  // If the file doesn't exist it's harmless — ConfigModule will also load env vars.
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const dotenv = require('dotenv');
+  dotenv.config({ path: path.resolve(process.cwd(), '../../.env') });
+} catch (e) {
+  // best-effort; continue if dotenv isn't available
+}
 
 /**
  * PrismaService manages the Prisma database connection lifecycle.
@@ -26,7 +38,35 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     // The generated client lives at the default output path node_modules/.prisma/client
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const { PrismaClient } = require('@prisma/client');
+
+    // Attempt to robustly load the Postgres adapter. Support both named and
+    // default exports so this works regardless of module resolution.
+    let adapter: any = undefined;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const adapterModule = require('@prisma/adapter-pg');
+      const PrismaPg = adapterModule.PrismaPg || adapterModule.default || adapterModule;
+      if (!PrismaPg) {
+        throw new Error('PrismaPg export not found in @prisma/adapter-pg');
+      }
+
+      const connectionString = process.env.DATABASE_URL;
+      if (!connectionString) {
+        throw new Error('DATABASE_URL environment variable is not set');
+      }
+
+      adapter = new PrismaPg({ connectionString });
+    } catch (err) {
+      // Surface a clear error to the developer instead of letting Prisma throw
+      // a low-level validation error later. This helps with local dev setup.
+      throw new Error(
+        'Prisma Postgres adapter initialization failed. Ensure @prisma/adapter-pg is installed and DATABASE_URL is set. Original error: ' +
+          (err && err.message ? err.message : String(err)),
+      );
+    }
+
     this.client = new PrismaClient({
+      adapter,
       log: [
         { emit: 'event', level: 'query' },
         { emit: 'event', level: 'error' },
