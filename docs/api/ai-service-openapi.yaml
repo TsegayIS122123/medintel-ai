@@ -1,0 +1,228 @@
+openapi: 3.0.3
+info:
+  title: MedIntel AI - AI Service
+  description: FastAPI backend service orchestrating multi-agent graph flows, vector retrieval, and prompt management.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000/ai-api/v1
+    description: Local development AI service
+paths:
+  /retrieve:
+    post:
+      summary: Perform hybrid dense-sparse search and rerank results
+      operationId: retrieveDocuments
+      tags:
+        - Retrieval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetrieveRequest'
+      responses:
+        '200':
+          description: Search results successfully retrieved and reranked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RetrieveResponse'
+
+  /chat:
+    post:
+      summary: Execute the multi-agent clinical decision flow (LangGraph)
+      operationId: runAgents
+      tags:
+        - Agents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentChatRequest'
+      responses:
+        '200':
+          description: Successful execution response from synthesis and evaluation agents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentChatResponse'
+
+  /evaluate:
+    post:
+      summary: Run evaluation tests (RAGAS) on a ground-truth dataset
+      operationId: evaluateSystem
+      tags:
+        - Evaluation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvalRequest'
+      responses:
+        '200':
+          description: Evaluation complete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvalResponse'
+
+  /health:
+    get:
+      summary: Verify the service, Ollama LLM connection, and Postgres DB status
+      operationId: checkHealth
+      tags:
+        - System
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+
+components:
+  schemas:
+    RetrieveRequest:
+      type: object
+      required:
+        - query
+        - clinicId
+      properties:
+        query:
+          type: string
+        clinicId:
+          type: string
+          format: uuid
+        limit:
+          type: integer
+          default: 5
+        language:
+          type: string
+          enum: [ENGLISH, AMHARIC, OROMO, TIGRINYA]
+
+    RetrieveResponse:
+      type: object
+      properties:
+        query:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchResult'
+
+    SearchResult:
+      type: object
+      properties:
+        documentId:
+          type: string
+          format: uuid
+        chunkId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        content:
+          type: string
+        score:
+          type: number
+        metadata:
+          type: object
+
+    AgentChatRequest:
+      type: object
+      required:
+        - query
+        - sessionId
+        - userId
+        - clinicId
+      properties:
+        query:
+          type: string
+        sessionId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        clinicId:
+          type: string
+          format: uuid
+        language:
+          type: string
+          enum: [ENGLISH, AMHARIC, OROMO, TIGRINYA]
+        useCloudFallback:
+          type: boolean
+          default: false
+
+    AgentChatResponse:
+      type: object
+      properties:
+        sessionId:
+          type: string
+          format: uuid
+        response:
+          type: string
+        confidence:
+          type: number
+        faithfulnessScore:
+          type: number
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchResult'
+        logs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentTrace'
+
+    AgentTrace:
+      type: object
+      properties:
+        agentName:
+          type: string
+        status:
+          type: string
+        processingTimeMs:
+          type: integer
+
+    EvalRequest:
+      type: object
+      required:
+        - testSetName
+      properties:
+        testSetName:
+          type: string
+        runPublish:
+          type: boolean
+          default: false
+
+    EvalResponse:
+      type: object
+      properties:
+        faithfulness:
+          type: number
+        answerRelevance:
+          type: number
+        contextRecall:
+          type: number
+        contextPrecision:
+          type: number
+        status:
+          type: string
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          example: healthy
+        database:
+          type: string
+          example: connected
+        ollama:
+          type: string
+          example: connected
+        rabbitmq:
+          type: string
+          example: connected

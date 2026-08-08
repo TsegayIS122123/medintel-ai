@@ -1,0 +1,21 @@
+{
+  "name": "medintel-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MedIntel AI - Clinical Intelligence Platform for Ethiopian Healthcare",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+   ],
+  "scripts": {
+    "infra:up": "docker-compose up -d",
+    "infra:down": "docker-compose down",
+    "infra:logs": "docker-compose logs -f",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  }
+}

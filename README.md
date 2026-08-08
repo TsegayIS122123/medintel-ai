@@ -13,8 +13,8 @@
 
 ## 📖 Table of Contents
 1. [Overview](#-overview)
-2. [The Problem We Solve](#-the-problem-we-solve)
-3. [Our Solution](#-our-solution)
+2. [The Problem To Solve](#-the-problem-solve)
+3. [Solution](#-solution)
 4. [System Architecture](#-system-architecture)
 5. [Multi-Agent System](#-multi-agent-system)
 6. [Technology Stack](#-technology-stack)
@@ -48,7 +48,7 @@
 
 ---
 
-## 🔥 The Problem We Solve
+## 🔥 The Problem To Solve
 
 ### The Healthcare Intelligence Gap in Ethiopia
 
@@ -98,12 +98,12 @@ graph TD
 
 ### 🌍 Multi-Language Support
 
-| Language | Script | Status |
-|----------|--------|--------|
-| **Amharic** | አማርኛ | ✅ Full Support |
-| **Oromo** | Afaan Oromoo | ✅ Full Support |
-| **Tigrinya** | ትግርኛ | ✅ Full Support |
-| **English** | Latin | ✅ Full Support |
+| Language | Script ||
+|----------|--------|
+| **Amharic** | አማርኛ | 
+| **Oromo** | Afaan Oromoo | 
+| **Tigrinya** | ትግርኛ | 
+| **English** | Latin | 
 
 ### 🔒 Privacy-First Design
 
