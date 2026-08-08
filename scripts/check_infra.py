@@ -3,7 +3,7 @@ import sys
 import time
 
 SERVICES = {
-    "PostgreSQL": {"host": "localhost", "port": 5432},
+    "PostgreSQL": {"host": "localhost", "port": 5438},
     "Redis Cache": {"host": "localhost", "port": 6379},
     "RabbitMQ Broker": {"host": "localhost", "port": 5672},
     "MinIO Storage": {"host": "localhost", "port": 9000},
