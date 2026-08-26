@@ -9,6 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../database/prisma.service';
 import { RegisterDto, LoginDto } from './dto/auth.dto';
 import * as bcrypt from 'bcrypt';
+import type { SignOptions } from 'jsonwebtoken';
 import { JwtPayload } from './strategies/jwt.strategy';
 
 // These enums mirror the Prisma schema. Defined locally to avoid
@@ -187,15 +188,17 @@ export class AuthService {
 
     const jwtSecret = this.config.getOrThrow<string>('JWT_SECRET');
     const jwtRefreshSecret = this.config.getOrThrow<string>('JWT_REFRESH_SECRET');
+    const accessTokenExpiresIn = this.config.get<string>('JWT_EXPIRES_IN', '15m');
+    const refreshTokenExpiresIn = this.config.get<string>('JWT_REFRESH_EXPIRES_IN', '7d');
 
     const [accessToken, refreshToken] = await Promise.all([
-      this.jwt.signAsync(payload as object, {
+      this.jwt.signAsync(payload, {
         secret: jwtSecret,
-        expiresIn: '15m',
+        expiresIn: accessTokenExpiresIn as SignOptions['expiresIn'],
       }),
-      this.jwt.signAsync(payload as object, {
+      this.jwt.signAsync(payload, {
         secret: jwtRefreshSecret,
-        expiresIn: '7d',
+        expiresIn: refreshTokenExpiresIn as SignOptions['expiresIn'],
       }),
     ]);
 
